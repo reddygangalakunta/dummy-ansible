@@ -1,0 +1,40 @@
+---
+# tasks file for my-nginx
+- name: Install Nginx on Ubuntu
+  apt:
+    name: nginx
+    state: present
+    update_cache: yes
+  when: ansible_os_family == "Debian"
+
+- name: Install Nginx on Alpine
+  apk:
+    name: nginx
+    state: present
+    update_cache: yes
+  when: ansible_os_family == "Alpine"
+
+- name: Start and enable Nginx
+  service:
+    name: nginx
+    state: started
+    enabled: yes
+
+- name: Set correct web root for Ubuntu
+  set_fact:
+    web_root: /var/www/html
+  when: ansible_os_family == "Debian"
+
+- name: Set correct web root for Alpine
+  set_fact:
+    web_root: /var/www/localhost/htdocs
+  when: ansible_os_family == "Alpine"
+
+- name: Copy index.html
+  copy:
+    src: index.html
+    dest: "{{ web_root }}/index.html"
+    owner: root
+    group: root
+    mode: '0644'
+
